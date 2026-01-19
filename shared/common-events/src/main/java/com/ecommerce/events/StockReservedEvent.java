@@ -17,6 +17,6 @@ public class StockReservedEvent implements Serializable {
     private static final long serialVersionUID = 1L;
     
     private String productId;
-    private String orderId;
-    private Integer quantity;
+    private Integer newStock;
+    private Integer reservedQuantity;
 }

@@ -40,3 +40,14 @@ springdoc:
     path: /api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+# Axon Framework Configuration
+axon:
+  axonserver:
+    servers: 127.0.0.1:8024
+    context: default
+    enabled: true
+  eventhandling:
+    processors:
+      default:
+        mode: subscribing
