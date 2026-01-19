@@ -3,3 +3,8 @@ spring:
     name: payments-service
   config:
     import: optional:configserver:http://localhost:8888
+
+# Temporarily disable Axon to test APIs
+axon:
+  axonserver:
+    enabled: false

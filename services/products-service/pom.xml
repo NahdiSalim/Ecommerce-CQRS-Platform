@@ -45,17 +45,7 @@
             <artifactId>spring-cloud-starter-config</artifactId>
         </dependency>
 
-        <!-- Axon Framework -->
-        <dependency>
-            <groupId>org.axonframework</groupId>
-            <artifactId>axon-spring-boot-starter</artifactId>
-        </dependency>
-
-        <!-- Common Events -->
-        <dependency>
-            <groupId>com.ecommerce</groupId>
-            <artifactId>common-events</artifactId>
-        </dependency>
+        <!-- Removed Axon for now - will add back later -->
 
         <!-- MySQL -->
         <dependency>
