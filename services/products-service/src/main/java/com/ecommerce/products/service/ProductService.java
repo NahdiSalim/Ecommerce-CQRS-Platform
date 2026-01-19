@@ -21,7 +21,7 @@ public class ProductService {
         product.setName(request.getName());
         product.setDescription(request.getDescription());
         product.setPrice(request.getPrice());
-        product.setAvailableStock(request.getInitialStock());
+        product.setAvailableStock(request.getAvailableStock());
         return productRepository.save(product);
     }
 
@@ -39,7 +39,7 @@ public class ProductService {
         product.setName(request.getName());
         product.setDescription(request.getDescription());
         product.setPrice(request.getPrice());
-        product.setAvailableStock(request.getInitialStock());
+        product.setAvailableStock(request.getAvailableStock());
         return productRepository.save(product);
     }
 

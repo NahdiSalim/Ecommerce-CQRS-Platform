@@ -57,6 +57,36 @@ POST http://localhost:8082/orders
 
 ---
 
+#### **Payments Service**
+- **URL**: http://localhost:8083/swagger-ui.html
+- **Port**: 8083
+- **Endpoints**:
+  - `GET /payments` - List all payments
+  - `POST /payments` - Process a payment (calls Orders Service)
+  - `GET /payments/{id}` - Get payment by ID
+  - `GET /payments/order/{orderId}` - Get payment by order ID
+  - `GET /payments/customer/{customerId}` - Get payments by customer
+  - `POST /payments/{id}/refund` - Refund a payment
+
+**Example - Process Payment:**
+```json
+POST http://localhost:8083/payments
+{
+  "orderId": "ORDER_ID_FROM_ORDERS_SERVICE",
+  "customerId": "customer-001",
+  "amount": 1999.98,
+  "paymentMethod": "CREDIT_CARD"
+}
+```
+
+**Note**: This demonstrates the **complete service chain**! Payments Service will:
+1. Call Orders Service via Eureka to verify the order exists
+2. Verify the payment amount matches the order total
+3. Simulate payment processing (90% success rate)
+4. Save the payment record
+
+---
+
 ### **2. API Gateway Testing (Production Entry Point)**
 
 The API Gateway is the **single entry point** for all services:
@@ -82,6 +112,14 @@ POST  http://localhost:8080/api/orders
 GET   http://localhost:8080/api/orders/{id}
 ```
 
+**Payments via Gateway:**
+```bash
+GET  http://localhost:8080/api/payments
+POST http://localhost:8080/api/payments
+GET  http://localhost:8080/api/payments/{id}
+POST http://localhost:8080/api/payments/{id}/refund
+```
+
 **Example - Test Gateway with Browser:**
 - Open: http://localhost:8080/api/products
 - You should see the products list as JSON
@@ -102,7 +140,7 @@ Check which services are registered:
 
 ## 🔄 Testing Service-to-Service Communication
 
-### **Scenario: Create an Order**
+### **Scenario: Complete Purchase Flow (Products → Orders → Payments)**
 
 1. **Create a Product** (via Products Service):
 ```bash
@@ -134,6 +172,25 @@ INFO c.e.orders.service.OrderService : Order created: ORDER_ID for product: Lapt
 
 This proves **Eureka-based service discovery** is working! 🎉
 
+4. **Process Payment** (via Payments Service):
+```bash
+POST http://localhost:8083/payments
+{
+  "orderId": "ORDER_ID_FROM_STEP_2",
+  "customerId": "customer-001",
+  "amount": 2999.98,
+  "paymentMethod": "CREDIT_CARD"
+}
+```
+
+5. **Check the logs** - You'll see:
+```
+INFO c.e.payments.service.PaymentService : Verifying order: ORDER_ID
+INFO c.e.payments.service.PaymentService : Payment succeeded: PAYMENT_ID for order: ORDER_ID
+```
+
+**🎉 Complete microservices chain: Products → Orders → Payments via Eureka!**
+
 ---
 
 ## 🛠️ Testing Tools
@@ -141,6 +198,7 @@ This proves **Eureka-based service discovery** is working! 🎉
 ### **Option 1: Swagger UI (Easiest)**
 - Products: http://localhost:8081/swagger-ui.html
 - Orders: http://localhost:8082/swagger-ui.html
+- Payments: http://localhost:8083/swagger-ui.html
 
 ### **Option 2: cURL**
 ```bash
@@ -168,6 +226,7 @@ curl -X POST http://localhost:8080/api/products \
 |---------|-----------------|
 | Products | http://localhost:8081/actuator/health |
 | Orders | http://localhost:8082/actuator/health |
+| Payments | http://localhost:8083/actuator/health |
 | API Gateway | http://localhost:8080/actuator/health |
 | Eureka | http://localhost:8761/actuator/health |
 
@@ -175,9 +234,10 @@ curl -X POST http://localhost:8080/api/products \
 
 ## 🎯 Recommended Testing Workflow
 
-1. **Development**: Use direct Swagger UIs (8081, 8082)
+1. **Development**: Use direct Swagger UIs (8081, 8082, 8083)
 2. **Integration Testing**: Use API Gateway (8080)
 3. **Monitoring**: Check Eureka Dashboard (8761)
+4. **Full Flow Testing**: Products → Orders → Payments chain
 
 ---
 

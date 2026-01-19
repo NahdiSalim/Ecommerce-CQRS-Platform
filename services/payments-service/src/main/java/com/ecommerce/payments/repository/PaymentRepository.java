@@ -1,12 +1,14 @@
-package com.ecommerce.payments.query.api.repository;
+package com.ecommerce.payments.repository;
 
-import com.ecommerce.payments.query.api.entity.Payment;
+import com.ecommerce.payments.entity.Payment;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, String> {
+    List<Payment> findByCustomerId(String customerId);
     Optional<Payment> findByOrderId(String orderId);
 }

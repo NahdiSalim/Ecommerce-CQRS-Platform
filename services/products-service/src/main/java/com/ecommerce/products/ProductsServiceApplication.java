@@ -21,8 +21,8 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
         description = "Product catalog management with CQRS and Event Sourcing"
     ),
     servers = {
-        @Server(url = "http://localhost:8080", description = "API Gateway"),
-        @Server(url = "http://localhost:8081", description = "Direct Access")
+        @Server(url = "http://localhost:8081", description = "Direct Access"),
+        @Server(url = "http://localhost:8080", description = "API Gateway")
     }
 )
 public class ProductsServiceApplication {

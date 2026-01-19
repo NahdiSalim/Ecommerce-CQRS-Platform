@@ -19,6 +19,7 @@ import java.util.List;
 @RequestMapping("/orders")
 @RequiredArgsConstructor
 @Tag(name = "Orders", description = "Order management operations")
+@org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class OrderController {
 
     private final OrderService orderService;

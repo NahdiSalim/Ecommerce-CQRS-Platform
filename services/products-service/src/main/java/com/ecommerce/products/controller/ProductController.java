@@ -19,6 +19,7 @@ import java.util.List;
 @RequestMapping("/products")
 @RequiredArgsConstructor
 @Tag(name = "Products", description = "Product CRUD operations")
+@CrossOrigin(origins = "*")
 public class ProductController {
 
     private final ProductService productService;
