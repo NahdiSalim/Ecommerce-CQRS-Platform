@@ -19,9 +19,10 @@ services:
       - axon-config:/config
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:8024/actuator/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      interval: 15s
+      timeout: 10s
+      retries: 15
+      start_period: 120s
 
   # MySQL - Relational Database for Read Models
   mysql:
@@ -99,9 +100,9 @@ services:
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_INSTALL_PLUGINS=
     volumes:
       - grafana-data:/var/lib/grafana
-      - ./grafana/provisioning:/etc/grafana/provisioning
     depends_on:
       - prometheus
     healthcheck:
@@ -126,6 +127,243 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # Config Server - Centralized Configuration Management
+  config-server:
+    build:
+      context: ../
+      dockerfile: infrastructure/config-server/Dockerfile
+    container_name: config-server
+    hostname: config-server
+    ports:
+      - "8888:8888"
+    networks:
+      - ecommerce-network
+    environment:
+      - SPRING_PROFILES_ACTIVE=native
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8888/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # Eureka Server - Service Discovery
+  eureka-server:
+    build:
+      context: ../
+      dockerfile: infrastructure/eureka-server/Dockerfile
+    container_name: eureka-server
+    hostname: eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - ecommerce-network
+    environment:
+      - EUREKA_INSTANCE_HOSTNAME=eureka-server
+      - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+    depends_on:
+      config-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8761/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # API Gateway - Entry point for all microservices
+  api-gateway:
+    build:
+      context: ../
+      dockerfile: infrastructure/api-gateway/Dockerfile
+    container_name: api-gateway
+    hostname: api-gateway
+    ports:
+      - "8080:8080"
+    networks:
+      - ecommerce-network
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_CLOUD_CONFIG_URI=http://config-server:8888
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # Products Service - Product Management with CQRS
+  products-service:
+    build:
+      context: ../
+      dockerfile: services/products-service/Dockerfile
+    container_name: products-service
+    hostname: products-service
+    ports:
+      - "8081:8081"
+    networks:
+      - ecommerce-network
+    environment:
+      - CONFIG_SERVER_HOST=config-server
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/products_db?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=rootpassword
+      - AXON_AXONSERVER_SERVERS=axon-server
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USERNAME=guest
+      - RABBITMQ_PASSWORD=guest
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - EUREKA_INSTANCE_PREFER_IP_ADDRESS=false
+      - EUREKA_INSTANCE_HOSTNAME=products-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      axon-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8081/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+
+  # Orders Service - Order Management with CQRS
+  orders-service:
+    build:
+      context: ../
+      dockerfile: services/orders-service/Dockerfile
+    container_name: orders-service
+    hostname: orders-service
+    ports:
+      - "8082:8082"
+    networks:
+      - ecommerce-network
+    environment:
+      - CONFIG_SERVER_HOST=config-server
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/orders_db?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=rootpassword
+      - AXON_AXONSERVER_SERVERS=axon-server
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USERNAME=guest
+      - RABBITMQ_PASSWORD=guest
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - EUREKA_INSTANCE_PREFER_IP_ADDRESS=false
+      - EUREKA_INSTANCE_HOSTNAME=orders-service
+      - PRODUCTS_SERVICE_URL=http://products-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      axon-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      products-service:
+        condition: service_healthy
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8082/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+
+  # Payments Service - Payment Processing with CQRS
+  payments-service:
+    build:
+      context: ../
+      dockerfile: services/payments-service/Dockerfile
+    container_name: payments-service
+    hostname: payments-service
+    ports:
+      - "8083:8083"
+    networks:
+      - ecommerce-network
+    environment:
+      - CONFIG_SERVER_HOST=config-server
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/payments_db?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=rootpassword
+      - AXON_AXONSERVER_SERVERS=axon-server
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USERNAME=guest
+      - RABBITMQ_PASSWORD=guest
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - EUREKA_INSTANCE_PREFER_IP_ADDRESS=false
+      - EUREKA_INSTANCE_HOSTNAME=payments-service
+      - ORDERS_SERVICE_URL=http://orders-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      axon-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      orders-service:
+        condition: service_healthy
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8083/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+
+  # Notifications Service - Event-driven notifications via RabbitMQ
+  notifications-service:
+    build:
+      context: ../
+      dockerfile: services/notifications-service/Dockerfile
+    container_name: notifications-service
+    hostname: notifications-service
+    ports:
+      - "8084:8084"
+    networks:
+      - ecommerce-network
+    environment:
+      - CONFIG_SERVER_HOST=config-server
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/notifications_db?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=rootpassword
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USERNAME=guest
+      - RABBITMQ_PASSWORD=guest
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - EUREKA_INSTANCE_PREFER_IP_ADDRESS=false
+      - EUREKA_INSTANCE_HOSTNAME=notifications-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8084/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
 
 networks:
   ecommerce-network:

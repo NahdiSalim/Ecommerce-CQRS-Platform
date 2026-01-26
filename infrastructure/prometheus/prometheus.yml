@@ -1,40 +1,78 @@
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
+  external_labels:
+    monitor: 'ecommerce-monitor'
 
+# Alertmanager configuration (optional)
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+# Scrape configurations
 scrape_configs:
-  # Config Server
-  - job_name: 'config-server'
-    metrics_path: '/actuator/prometheus'
+  # Prometheus itself
+  - job_name: 'prometheus'
     static_configs:
-      - targets: ['host.docker.internal:8888']
-
-  # Eureka Server
-  - job_name: 'eureka-server'
-    metrics_path: '/actuator/prometheus'
-    static_configs:
-      - targets: ['host.docker.internal:8761']
-
-  # API Gateway
-  - job_name: 'api-gateway'
-    metrics_path: '/actuator/prometheus'
-    static_configs:
-      - targets: ['host.docker.internal:8080']
+      - targets: ['localhost:9090']
 
   # Products Service
   - job_name: 'products-service'
     metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
     static_configs:
-      - targets: ['host.docker.internal:8081']
+      - targets: ['products-service:8081']
+        labels:
+          application: 'products-service'
+          service: 'microservice'
 
   # Orders Service
   - job_name: 'orders-service'
     metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
     static_configs:
-      - targets: ['host.docker.internal:8082']
+      - targets: ['orders-service:8082']
+        labels:
+          application: 'orders-service'
+          service: 'microservice'
 
   # Payments Service
   - job_name: 'payments-service'
     metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
     static_configs:
-      - targets: ['host.docker.internal:8083']
+      - targets: ['payments-service:8083']
+        labels:
+          application: 'payments-service'
+          service: 'microservice'
+
+  # API Gateway
+  - job_name: 'api-gateway'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['api-gateway:8080']
+        labels:
+          application: 'api-gateway'
+          service: 'gateway'
+
+  # Eureka Server
+  - job_name: 'eureka-server'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['eureka-server:8761']
+        labels:
+          application: 'eureka-server'
+          service: 'discovery'
+
+  # Config Server
+  - job_name: 'config-server'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['config-server:8888']
+        labels:
+          application: 'config-server'
+          service: 'config'

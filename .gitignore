@@ -89,3 +89,8 @@ secrets.yml
 *.pem
 *.p12
 *.jks
+
+# Node.js / React
+node_modules/
+npm-debug.log*
+yarn-debug.log*
