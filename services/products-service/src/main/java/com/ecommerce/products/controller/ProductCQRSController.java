@@ -1,6 +1,7 @@
 package com.ecommerce.products.controller;
 
 import com.ecommerce.products.command.CreateProductCommand;
+import com.ecommerce.products.command.DeleteProductCommand;
 import com.ecommerce.products.command.UpdateStockCommand;
 import com.ecommerce.products.dto.ProductRequest;
 import com.ecommerce.products.entity.Product;
@@ -78,5 +79,19 @@ public class ProductCQRSController {
         
         return commandGateway.send(command)
             .thenApply(result -> ResponseEntity.ok("Stock updated"));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Delete product (CQRS)", description = "Delete a product using Command pattern")
+    public CompletableFuture<ResponseEntity<String>> deleteProduct(
+            @PathVariable String id,
+            @RequestParam(required = false) String reason) {
+        
+        DeleteProductCommand command = new DeleteProductCommand(id, reason);
+        
+        return commandGateway.send(command)
+            .thenApply(result -> ResponseEntity.ok("Product deleted"))
+            .exceptionally(ex -> ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body("Error deleting product: " + ex.getMessage()));
     }
 }

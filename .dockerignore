@@ -1,0 +1,44 @@
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Build artifacts
+**/target/
+**/node_modules/
+**/dist/
+**/build/
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+*.md
+!README.md
+
+# React dashboard (not needed in service containers)
+react-dashboard/
+dashboard/
+ecommerce-dashboard/
+
+# Testing files
+**/*test*/
+**/*Test*/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-compose.yml
+Dockerfile
+.dockerignore
+
+# Other
+*.bak
+*.swp
+*.tmp

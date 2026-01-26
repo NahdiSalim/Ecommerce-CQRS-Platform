@@ -20,8 +20,8 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
         description = "Payment processing with CQRS and Event Sourcing"
     ),
     servers = {
-        @Server(url = "http://localhost:8083", description = "Direct Access"),
-        @Server(url = "http://localhost:8080", description = "API Gateway")
+        @Server(url = "http://localhost:8083", description = "Direct Access (Default for Swagger)"),
+        @Server(url = "http://localhost:8080/api/payments", description = "API Gateway (Use Postman)")
     }
 )
 public class PaymentsServiceApplication {

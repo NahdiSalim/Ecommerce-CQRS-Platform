@@ -1,8 +1,10 @@
 package com.ecommerce.products.aggregate;
 
 import com.ecommerce.events.ProductCreatedEvent;
+import com.ecommerce.events.ProductDeletedEvent;
 import com.ecommerce.events.StockReservedEvent;
 import com.ecommerce.products.command.CreateProductCommand;
+import com.ecommerce.products.command.DeleteProductCommand;
 import com.ecommerce.products.command.UpdateStockCommand;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -70,6 +72,23 @@ public class ProductAggregate {
         AggregateLifecycle.apply(event);
     }
 
+    @CommandHandler
+    public void handle(DeleteProductCommand command) {
+        log.info("Handling DeleteProductCommand for product: {}", this.productId);
+        
+        // Publish event
+        ProductDeletedEvent event = new ProductDeletedEvent(
+            command.getProductId(),
+            this.name,
+            command.getReason()
+        );
+        
+        AggregateLifecycle.apply(event);
+        
+        // Mark aggregate for deletion (soft delete in event sourcing)
+        AggregateLifecycle.markDeleted();
+    }
+
     @EventSourcingHandler
     public void on(ProductCreatedEvent event) {
         log.info("Applying ProductCreatedEvent for: {}", event.getName());
@@ -84,5 +103,11 @@ public class ProductAggregate {
     public void on(StockReservedEvent event) {
         log.info("Applying StockReservedEvent for product: {}", this.productId);
         this.availableStock = event.getNewStock();
+    }
+
+    @EventSourcingHandler
+    public void on(ProductDeletedEvent event) {
+        log.info("Applying ProductDeletedEvent for product: {}", this.productId);
+        // Aggregate will be marked as deleted after this handler
     }
 }

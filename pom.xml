@@ -28,6 +28,7 @@
         <module>services/products-service</module>
         <module>services/orders-service</module>
         <module>services/payments-service</module>
+        <module>services/notifications-service</module>
     </modules>
 
     <properties>

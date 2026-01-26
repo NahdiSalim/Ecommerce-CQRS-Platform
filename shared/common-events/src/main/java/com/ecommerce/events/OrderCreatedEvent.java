@@ -20,6 +20,7 @@ public class OrderCreatedEvent implements Serializable {
     private String orderId;
     private String customerId;
     private String productId;
+    private String productName;
     private Integer quantity;
     private BigDecimal totalAmount;
 }

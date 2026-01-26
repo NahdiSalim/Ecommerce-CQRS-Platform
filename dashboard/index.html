@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce CQRS Platform Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app">
+        <header class="app-header">
+            <h1>🛍️ E-Commerce CQRS Platform</h1>
+            <p class="subtitle">Microservices Dashboard via API Gateway</p>
+        </header>
+
+        <nav class="tab-nav">
+            <button class="tab-btn active" onclick="showTab('products')">📦 Products</button>
+            <button class="tab-btn" onclick="showTab('orders')">📋 Orders</button>
+            <button class="tab-btn" onclick="showTab('payments')">💳 Payments</button>
+        </nav>
+
+        <main class="app-content">
+            <!-- Products Section -->
+            <div id="products-tab" class="section">
+                <div class="section-header">
+                    <h2>📦 Products Management</h2>
+                    <button class="btn btn-primary" onclick="toggleProductForm()">➕ Add Product</button>
+                </div>
+
+                <form id="product-form" class="form-card" style="display: none;" onsubmit="createProduct(event)">
+                    <h3>Create New Product</h3>
+                    <input type="text" id="product-name" placeholder="Product Name" required>
+                    <textarea id="product-description" placeholder="Description" required></textarea>
+                    <input type="number" step="0.01" id="product-price" placeholder="Price" required>
+                    <input type="number" id="product-stock" placeholder="Available Stock" required>
+                    <button type="submit" class="btn btn-success">Create Product</button>
+                </form>
+
+                <div class="table-container">
+                    <div id="products-loading" class="loading">Loading products...</div>
+                    <div id="products-empty" class="empty-state" style="display: none;">No products found. Create one!
+                    </div>
+                    <table id="products-table" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Orders Section -->
+            <div id="orders-tab" class="section" style="display: none;">
+                <div class="section-header">
+                    <h2>📋 Orders Management</h2>
+                    <button class="btn btn-primary" onclick="toggleOrderForm()">➕ Create Order</button>
+                </div>
+
+                <form id="order-form" class="form-card" style="display: none;" onsubmit="createOrder(event)">
+                    <h3>Create New Order</h3>
+                    <input type="text" id="order-customer" placeholder="Customer ID (e.g., customer-001)" required>
+                    <select id="order-product" required>
+                        <option value="">Select Product</option>
+                    </select>
+                    <input type="number" id="order-quantity" placeholder="Quantity" required min="1">
+                    <button type="submit" class="btn btn-success">Create Order</button>
+                </form>
+
+                <div class="table-container">
+                    <div id="orders-loading" class="loading">Loading orders...</div>
+                    <div id="orders-empty" class="empty-state" style="display: none;">No orders found. Create one!</div>
+                    <table id="orders-table" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Payments Section -->
+            <div id="payments-tab" class="section" style="display: none;">
+                <div class="section-header">
+                    <h2>💳 Payments Management</h2>
+                    <button class="btn btn-primary" onclick="togglePaymentForm()">➕ Process Payment</button>
+                </div>
+
+                <form id="payment-form" class="form-card" style="display: none;" onsubmit="createPayment(event)">
+                    <h3>Process Payment</h3>
+                    <select id="payment-order" required onchange="selectOrder(this.value)">
+                        <option value="">Select Order</option>
+                    </select>
+                    <input type="text" id="payment-customer" placeholder="Customer ID" required>
+                    <input type="number" step="0.01" id="payment-amount" placeholder="Amount" required>
+                    <select id="payment-method" required>
+                        <option value="CREDIT_CARD">💳 Credit Card</option>
+                        <option value="DEBIT_CARD">💳 Debit Card</option>
+                        <option value="PAYPAL">🅿️ PayPal</option>
+                        <option value="BANK_TRANSFER">🏦 Bank Transfer</option>
+                    </select>
+                    <button type="submit" class="btn btn-success">Process Payment</button>
+                </form>
+
+                <div class="table-container">
+                    <div id="payments-loading" class="loading">Loading payments...</div>
+                    <div id="payments-empty" class="empty-state" style="display: none;">No payments found. Process one!
+                    </div>
+                    <table id="payments-table" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>Payment ID</th>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payments-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <p>✅ Connected to API Gateway: <code>http://localhost:8080</code></p>
+            <p>Architecture: Dashboard → API Gateway → Microservices (Eureka Discovery)</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

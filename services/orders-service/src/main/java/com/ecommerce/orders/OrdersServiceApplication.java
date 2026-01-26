@@ -20,8 +20,8 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
         description = "Order management with CQRS, Event Sourcing, and Saga orchestration"
     ),
     servers = {
-        @Server(url = "http://localhost:8082", description = "Direct Access"),
-        @Server(url = "http://localhost:8080", description = "API Gateway")
+        @Server(url = "http://localhost:8082", description = "Direct Access (Default for Swagger)"),
+        @Server(url = "http://localhost:8080/api/orders", description = "API Gateway (Use Postman)")
     }
 )
 public class OrdersServiceApplication {

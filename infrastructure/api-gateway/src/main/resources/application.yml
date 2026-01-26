@@ -11,6 +11,52 @@ spring:
           enabled: true
           lower-case-service-id: true
       routes:
+        # CQRS Routes (must come first for priority)
+        - id: products-cqrs
+          uri: lb://products-service
+          predicates:
+            - Path=/api/cqrs/products/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: productsCircuitBreaker
+                fallbackUri: forward:/fallback/products
+            - StripPrefix=1
+        
+        # Event Replay Route (Event Sourcing)
+        - id: event-replay
+          uri: lb://products-service
+          predicates:
+            - Path=/api/events/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: productsCircuitBreaker
+                fallbackUri: forward:/fallback/events
+            - StripPrefix=1
+        
+        - id: orders-cqrs
+          uri: lb://orders-service
+          predicates:
+            - Path=/api/cqrs/orders/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: ordersCircuitBreaker
+                fallbackUri: forward:/fallback/orders
+            - StripPrefix=1
+        
+        - id: payments-cqrs
+          uri: lb://payments-service
+          predicates:
+            - Path=/api/cqrs/payments/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: paymentsCircuitBreaker
+                fallbackUri: forward:/fallback/payments
+            - StripPrefix=1
+        
         # Products Service Routes
         - id: products-service
           uri: lb://products-service
@@ -46,11 +92,23 @@ spring:
                 name: paymentsCircuitBreaker
                 fallbackUri: forward:/fallback/payments
             - StripPrefix=1
+        
+        # Notifications Service Routes
+        - id: notifications-service
+          uri: lb://notifications-service
+          predicates:
+            - Path=/api/notifications/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: notificationsCircuitBreaker
+                fallbackUri: forward:/fallback/notifications
+            - StripPrefix=1
 
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
     fetch-registry: true
     register-with-eureka: true
 
@@ -76,6 +134,10 @@ resilience4j:
         failure-rate-threshold: 50
         wait-duration-in-open-state: 10000
       paymentsCircuitBreaker:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10000
+      notificationsCircuitBreaker:
         sliding-window-size: 10
         failure-rate-threshold: 50
         wait-duration-in-open-state: 10000
